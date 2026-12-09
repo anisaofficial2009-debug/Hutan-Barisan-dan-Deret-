@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hutan Barisan dan Deret</title>
+<meta name="description" content="Game belajar interaktif bertema Putri Salju untuk tugas remedial Matematika Wajib kelas 12. Berisi tujuan pembelajaran, materi barisan dan deret aritmetika serta geometri dengan contoh soal, lima latihan soal bertingkat dengan petunjuk dan pembahasan, refleksi pembelajaran, dan kartu hasil yang bisa disalin. Suasana hutan pinus bersalju dengan apel merah.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Nunito:wght@400;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+:root{
+  /* Konsep: buku dongeng di hutan pinus malam. Satu adegan per tahap, halaman putih salju di atas hitam eboni dan hijau pinus, satu aksen apel merah. */
+  --bg:#EEF3F7; --surface:#FFFFFF; --tint:#E2ECF3; --ink:#16131E; --muted:#56616E; --line:#C9D9E4;
+  --pine:#1F4A3D; --on-pine:#FFFFFF; --apple:#C0242C; --on-apple:#FFFFFF;
+  --good:#1B6B47; --good-bg:#DFF1E8; --warn:#8A5300; --warn-bg:#FBEACB; --bad:#B01E26; --bad-bg:#FBE2E3;
+  --sky:#141D36; --sky-2:#243A62; --tree-far:#2C4A63; --tree-near:#10302A; --snow:#F4F8FB; --moon:#EAF1F8;
+  --scene-fg:#F4F8FB; --scene-soft:#C3D3E2; --scene-apple:#DD3C44;
+  --f-display:"IM Fell English",Georgia,"Times New Roman",serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-math:"STIX Two Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1319; --surface:#161D26; --tint:#1C2631; --ink:#EAF0F5; --muted:#9CA9B6; --line:#2B3745;
+    --pine:#8AD0B3; --on-pine:#0E1319; --apple:#F2575F; --on-apple:#0E1319;
+    --good:#7FDBAA; --good-bg:#15342A; --warn:#F3BF5E; --warn-bg:#3A2D12; --bad:#FF8E94; --bad-bg:#3C1B1E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1319; --surface:#161D26; --tint:#1C2631; --ink:#EAF0F5; --muted:#9CA9B6; --line:#2B3745;
+  --pine:#8AD0B3; --on-pine:#0E1319; --apple:#F2575F; --on-apple:#0E1319;
+  --good:#7FDBAA; --good-bg:#15342A; --warn:#F3BF5E; --warn-bg:#3A2D12; --bad:#FF8E94; --bad-bg:#3C1B1E;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 40px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--apple);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,8.5vw,3.1rem)}
+h2{font-size:1.85rem;margin-bottom:8px}
+h3{font-size:1.35rem;margin-bottom:8px}
+h4{font-family:var(--f-body);font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+[tabindex="-1"]:focus{outline:none}
+p{margin:0 0 12px;max-width:65ch}
+.lead{color:var(--muted)}
+i,sub,sup{font-family:var(--f-math)}
+i{font-size:1.08em}
+sub,sup{font-size:.72em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:var(--f-math);font-size:.92em;line-height:1.2;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em .05em}
+.frac>span:last-child{padding:.05em .25em 0}
+.ico{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:-.2em}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px 4px;border-bottom:1px solid var(--line)}
+.hud-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:var(--f-display);font-size:1.2rem;margin:0}
+.pts{display:flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pts .ico{color:var(--apple)}
+.pts .of{color:var(--muted);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none}
+.steps li{position:relative}
+.steps li+li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+.steps li.done::before,.steps li.cur::before{background:var(--pine)}
+.steps button{position:relative;z-index:1;display:grid;justify-items:center;gap:2px;width:100%;min-height:48px;padding:0;background:none;border:0;font:inherit;color:var(--muted);cursor:pointer}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:var(--surface);border:2px solid var(--line);color:var(--ink)}
+.cur .dot{background:var(--apple);border-color:var(--apple);color:var(--on-apple)}
+.done .dot{background:var(--pine);border-color:var(--pine);color:var(--on-pine)}
+.lbl{font-size:.72rem;font-weight:700}
+.cur .lbl{color:var(--ink)}
+
+/* Stages */
+.stage{padding-block:20px 8px;scroll-margin-top:130px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--pine);background:var(--pine);color:var(--on-pine);font:inherit;font-weight:800;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--pine);filter:none}
+.btn.warn{border-color:var(--apple);background:var(--apple);color:var(--on-apple)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2) 100%);color:var(--scene-fg);padding:26px 20px 190px;min-height:320px}
+.hero-text{position:relative;z-index:2;max-width:34em}
+.kicker{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--scene-soft);margin:0 0 10px}
+.hero h1{margin:0 0 12px}
+.hero p:last-child{color:var(--scene-soft);margin:0}
+#scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:180px;display:block}
+.star{fill:var(--scene-fg);opacity:.7}
+.moon{fill:var(--moon)}
+.tf{fill:var(--tree-far)}
+.tn{fill:var(--tree-near)}
+.ground{fill:var(--snow)}
+.apl{fill:var(--scene-apple)}
+.leaf{fill:none;stroke:var(--tree-near);stroke-width:2;stroke-linecap:round}
+.flakes{position:absolute;inset:0;pointer-events:none;z-index:1}
+.flake{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,20px),340px,0)}}
+@media (prefers-reduced-motion:reduce){.flakes{display:none}html{scroll-behavior:auto}}
+
+.goals{list-style:none;margin:12px 0 22px;padding:0;display:grid;gap:12px}
+.goals li{display:flex;gap:12px;align-items:flex-start}
+.goals .ico{width:22px;height:22px;margin-top:3px;color:var(--pine)}
+.goals span{max-width:60ch}
+.rules{display:grid;gap:0;margin:12px 0 4px}
+.rules div{display:grid;gap:2px;padding-block:12px;border-top:1px solid var(--line)}
+.rules dt{font-weight:800}
+.rules dd{margin:0;color:var(--muted);max-width:62ch}
+
+/* Materi */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tab{font:inherit;font-weight:700;font-size:.92rem;padding:9px 14px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--pine);color:var(--on-pine);border-color:var(--pine)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.formula{display:grid;gap:8px;background:var(--tint);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0;overflow-x:auto}
+.formula p{margin:0;max-width:none;font-family:var(--f-math);font-size:1.3rem;white-space:nowrap}
+.formula .note{font-family:var(--f-body);font-size:.9rem;color:var(--muted);white-space:normal}
+.legend{color:var(--muted);font-size:.92rem}
+.tip{background:var(--tint);border-radius:6px;padding:10px 12px;font-size:.95rem}
+.example{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:800;color:var(--pine);min-height:44px;display:flex;align-items:center}
+.work{margin:4px 0 0;padding-left:1.3em;display:grid;gap:8px}
+.final{font-weight:800;margin:10px 0 0}
+.tablewrap{overflow-x:auto;margin-top:8px}
+.sum{width:100%;min-width:520px;border-collapse:collapse;font-size:.95rem}
+.sum caption{text-align:left;font-family:var(--f-display);font-size:1.25rem;padding-bottom:8px}
+.sum th,.sum td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sum th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sum td:first-child{font-weight:800}
+.sum i,.sum .frac{font-size:1.05em}
+
+/* Latihan */
+.doors{display:flex;gap:8px;list-style:none;padding:0;margin:14px 0 8px}
+.door{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.door.ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.door.mid{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.door.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.door[aria-current="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.dleg{font-size:.85rem;color:var(--muted);margin:0 0 14px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-weight:800;font-size:.85rem}
+.qhead .ico{width:26px;height:26px;color:var(--ink)}
+.qhead .topic{margin-left:auto;padding:3px 10px;border-radius:999px;background:var(--tint);font-weight:700}
+.qtext{font-size:1.08rem;margin:12px 0 0}
+.opts{display:grid;gap:10px;margin:16px 0}
+@media (min-width:560px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pine)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt .letter{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--tint);font-weight:800;font-size:.85rem}
+.opt .otext{flex:1;min-width:0;font-family:var(--f-math);font-size:1.2rem;font-weight:600}
+.opt .mark{font-weight:800}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .mark{color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .mark{color:var(--bad)}
+.opt.reveal{border-color:var(--good);border-style:dashed;background:var(--good-bg)}
+.opt:disabled:not(.right):not(.wrong):not(.reveal){opacity:.6}
+.fb{padding:12px 14px;border-radius:8px;background:var(--tint);margin:0 0 12px;min-width:0}
+.fb.good{background:var(--good-bg);color:var(--ink)}
+.fb.mid{background:var(--warn-bg)}
+.fb.no{background:var(--bad-bg)}
+.fb strong{display:block}
+.sol{background:var(--tint);border-radius:8px;padding:14px;margin-top:4px}
+
+/* Form */
+.field{display:grid;gap:6px;margin:18px 0;border:0;padding:0;min-width:0}
+.field label,.field legend{font-weight:800;padding:0}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:112px;resize:vertical}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scale label{position:relative;font-weight:700}
+.scale input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.scale span{display:grid;place-items:center;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font-weight:800}
+.scale input:checked+span{background:var(--pine);color:var(--on-pine);border-color:var(--pine)}
+.scale input:focus-visible+span{outline:3px solid var(--apple);outline-offset:2px}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+
+/* Hasil */
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px;min-width:0}
+.rcard h3{margin-bottom:12px}
+.rinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.rinfo dt{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rinfo dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.score{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:8px 0 14px}
+.score .big{font-family:var(--f-display);font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.score .of{color:var(--muted);font-weight:700}
+.score .rank{flex-basis:100%;font-weight:800;color:var(--apple)}
+.dl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.dl li{display:flex;gap:10px;align-items:baseline}
+.dl .tag{flex:none;width:1.4em;text-align:center;font-weight:800}
+.tag.ok{color:var(--good)}.tag.mid{color:var(--warn)}.tag.no{color:var(--bad)}.tag.na{color:var(--muted)}
+.refl dt{font-weight:800;margin-top:10px}
+.refl dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.refl .empty{color:var(--muted)}
+#fallback{margin-top:12px;min-height:200px;font-size:.9rem}
+#copystate{margin:10px 0 0;color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-flake" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></g></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 7c-2-1.6-6-1.4-7 2.4-.9 3.3 1 8.6 4 10.1 1.2.6 2.2-.1 3-.1s1.8.7 3 .1c3-1.5 4.9-6.8 4-10.1-1-3.8-5-4-7-2.4z" fill="currentColor"/><path d="M12 7c0-2 1-3.5 3-4" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="6.5" ry="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18v4M9 22h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M9 7.5c1-1.4 2.6-2 4-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="hud">
+    <div class="hud-top">
+      <p class="brand">Hutan Barisan dan Deret</p>
+      <p class="pts" style="margin:0" aria-label="Poin"><svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg><span id="pts">0</span><span class="of">/ 100</span></p>
+    </div>
+    <ol class="steps" id="steps" aria-label="Tahap petualangan"></ol>
+  </header>
+
+  <main>
+    <!-- Tahap 1: Misi -->
+    <section class="stage" id="s0">
+      <div class="hero">
+        <div class="flakes" id="flakes" aria-hidden="true"></div>
+        <svg id="scene" viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+        <div class="hero-text">
+          <p class="kicker">Remedial Matematika Wajib · Kelas 12</p>
+          <h1 tabindex="-1">Hutan Barisan dan Deret</h1>
+          <p>Putri Salju tersesat di hutan bersalju. Lima pintu cermin menghalangi jalannya ke pondok tujuh kurcaci, dan setiap pintu hanya terbuka oleh barisan dan deret. Bantu dia sampai sebelum malam.</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px">Tujuan Pembelajaran</h2>
+      <p class="lead">Setelah menyelesaikan petualangan ini, kamu mampu:</p>
+      <ul class="goals">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-flake"/></svg><span>Menentukan pola, beda atau rasio, dan suku ke-<i>n</i> dari barisan aritmetika maupun barisan geometri.</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-flake"/></svg><span>Menghitung jumlah <i>n</i> suku pertama deret aritmetika dan deret geometri.</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-flake"/></svg><span>Menghitung jumlah deret geometri tak hingga yang konvergen.</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-flake"/></svg><span>Menyelesaikan masalah sehari-hari yang dapat dimodelkan dengan barisan dan deret.</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-flake"/></svg><span>Merefleksikan pemahaman sendiri dan menyusun langkah belajar berikutnya.</span></li>
+      </ul>
+
+      <h2>Aturan Main</h2>
+      <dl class="rules">
+        <div><dt>Materi</dt><dd>Baca lima topik di pondok kurcaci. Tiap topik punya rumus, tips, dan satu contoh soal lengkap.</dd></div>
+        <div><dt>Latihan</dt><dd>Lima pintu, lima soal, masing-masing 20 poin. Benar di percobaan pertama dapat 20 poin, di percobaan kedua 10 poin. Salah dua kali, pembahasan dibuka dan poinnya 0.</dd></div>
+        <div><dt>Refleksi dan hasil</dt><dd>Tulis refleksimu, isi nama, lalu salin atau tangkap layar Kartu Hasil untuk dikumpulkan.</dd></div>
+      </dl>
+      <div class="actions"><button type="button" class="btn" data-go="1">Masuk ke hutan</button></div>
+    </section>
+
+    <!-- Tahap 2: Materi -->
+    <section class="stage" id="s1" hidden>
+      <h2 tabindex="-1">Materi di Pondok Kurcaci</h2>
+      <p class="lead">Pilih satu topik. Barisan adalah daftar bilangan berurutan, deret adalah hasil penjumlahannya.</p>
+
+      <div class="tabs" role="tablist" aria-label="Topik materi">
+        <button type="button" class="tab" role="tab" id="t0" aria-controls="p0">Barisan aritmetika</button>
+        <button type="button" class="tab" role="tab" id="t1" aria-controls="p1">Deret aritmetika</button>
+        <button type="button" class="tab" role="tab" id="t2" aria-controls="p2">Barisan geometri</button>
+        <button type="button" class="tab" role="tab" id="t3" aria-controls="p3">Deret geometri</button>
+        <button type="button" class="tab" role="tab" id="t4" aria-controls="p4">Deret tak hingga</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p0" aria-labelledby="t0">
+        <h3>Barisan aritmetika</h3>
+        <p>Barisan dengan selisih tetap antara dua suku berurutan. Selisih itu disebut beda (<i>b</i>).</p>
+        <div class="formula">
+          <p><i>b</i> = <i>U</i><sub><i>n</i></sub> − <i>U</i><sub><i>n</i>−1</sub></p>
+          <p><i>U</i><sub><i>n</i></sub> = <i>a</i> + (<i>n</i> − 1)<i>b</i></p>
+        </div>
+        <p class="legend"><i>a</i> = suku pertama, <i>b</i> = beda, <i>n</i> = urutan suku.</p>
+        <p class="tip"><strong>Tips:</strong> bila dua suku diketahui, beda sama dengan selisih kedua suku dibagi selisih urutannya. Misalnya <i>b</i> = (<i>U</i><sub>8</sub> − <i>U</i><sub>3</sub>) ÷ 5.</p>
+        <div class="example">
+          <h4>Contoh soal</h4>
+          <p>Diketahui barisan 5, 9, 13, 17, … Tentukan suku ke-20.</p>
+          <details><summary>Lihat pembahasan</summary>
+            <ol class="work">
+              <li>Beda <i>b</i> = 9 − 5 = 4 dan suku pertama <i>a</i> = 5.</li>
+              <li><i>U</i><sub>20</sub> = <i>a</i> + 19<i>b</i> = 5 + 19 · 4 = 5 + 76 = 81.</li>
+            </ol>
+            <p class="final">Jawaban: <i>U</i><sub>20</sub> = 81</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+        <h3>Deret aritmetika</h3>
+        <p>Deret adalah jumlah suku-suku barisan: <i>S</i><sub><i>n</i></sub> = <i>U</i><sub>1</sub> + <i>U</i><sub>2</sub> + … + <i>U</i><sub><i>n</i></sub>.</p>
+        <div class="formula">
+          <p><i>S</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2</span></span> (2<i>a</i> + (<i>n</i> − 1)<i>b</i>)</p>
+          <p><i>S</i><sub><i>n</i></sub> = <span class="frac"><span><i>n</i></span><span>2</span></span> (<i>a</i> + <i>U</i><sub><i>n</i></sub>)</p>
+          <p><i>U</i><sub><i>n</i></sub> = <i>S</i><sub><i>n</i></sub> − <i>S</i><sub><i>n</i>−1</sub></p>
+        </div>
+        <p class="tip"><strong>Tips:</strong> pakai bentuk kedua bila suku terakhir sudah diketahui. Rumus <i>U</i><sub><i>n</i></sub> = <i>S</i><sub><i>n</i></sub> − <i>S</i><sub><i>n</i>−1</sub> berlaku untuk <i>n</i> ≥ 2.</p>
+        <div class="example">
+          <h4>Contoh soal</h4>
+          <p>Hitung jumlah 25 suku pertama deret 3 + 7 + 11 + …</p>
+          <details><summary>Lihat pembahasan</summary>
+            <ol class="work">
+              <li><i>a</i> = 3, <i>b</i> = 7 − 3 = 4, dan <i>n</i> = 25.</li>
+              <li><i>S</i><sub>25</sub> = <span class="frac"><span>25</span><span>2</span></span> (2 · 3 + 24 · 4) = <span class="frac"><span>25</span><span>2</span></span> (6 + 96) = <span class="frac"><span>25</span><span>2</span></span> · 102 = 1.275.</li>
+            </ol>
+            <p class="final">Jawaban: <i>S</i><sub>25</sub> = 1.275</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+        <h3>Barisan geometri</h3>
+        <p>Barisan dengan perbandingan tetap antara dua suku berurutan. Perbandingan itu disebut rasio (<i>r</i>).</p>
+        <div class="formula">
+          <p><i>r</i> = <span class="frac"><span><i>U</i><sub><i>n</i></sub></span><span><i>U</i><sub><i>n</i>−1</sub></span></span></p>
+          <p><i>U</i><sub><i>n</i></sub> = <i>a</i> · <i>r</i><sup><i>n</i>−1</sup></p>
+        </div>
+        <p class="legend"><i>a</i> = suku pertama, <i>r</i> = rasio, <i>n</i> = urutan suku.</p>
+        <p class="tip"><strong>Tips:</strong> bila dua suku diketahui, gunakan <i>U</i><sub><i>p</i></sub> ÷ <i>U</i><sub><i>q</i></sub> = <i>r</i><sup><i>p</i>−<i>q</i></sup> untuk menemukan rasio.</p>
+        <div class="example">
+          <h4>Contoh soal</h4>
+          <p>Diketahui barisan 2, 6, 18, 54, … Tentukan suku ke-7.</p>
+          <details><summary>Lihat pembahasan</summary>
+            <ol class="work">
+              <li><i>a</i> = 2 dan rasio <i>r</i> = 6 ÷ 2 = 3.</li>
+              <li><i>U</i><sub>7</sub> = <i>a</i> · <i>r</i><sup>6</sup> = 2 · 3<sup>6</sup> = 2 · 729 = 1.458.</li>
+            </ol>
+            <p class="final">Jawaban: <i>U</i><sub>7</sub> = 1.458</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+        <h3>Deret geometri</h3>
+        <p>Jumlah <i>n</i> suku pertama barisan geometri. Pilih rumus sesuai nilai rasio.</p>
+        <div class="formula">
+          <p><i>S</i><sub><i>n</i></sub> = <span class="frac"><span><i>a</i>(<i>r</i><sup><i>n</i></sup> − 1)</span><span><i>r</i> − 1</span></span> <span class="note">untuk <i>r</i> &gt; 1</span></p>
+          <p><i>S</i><sub><i>n</i></sub> = <span class="frac"><span><i>a</i>(1 − <i>r</i><sup><i>n</i></sup>)</span><span>1 − <i>r</i></span></span> <span class="note">untuk <i>r</i> &lt; 1</span></p>
+        </div>
+        <p class="tip"><strong>Tips:</strong> bila <i>r</i> = 1, semua suku sama sehingga <i>S</i><sub><i>n</i></sub> = <i>n</i> · <i>a</i>. Kedua rumus di atas tidak berlaku untuk <i>r</i> = 1.</p>
+        <div class="example">
+          <h4>Contoh soal</h4>
+          <p>Hitung jumlah 8 suku pertama deret 3 + 6 + 12 + …</p>
+          <details><summary>Lihat pembahasan</summary>
+            <ol class="work">
+              <li><i>a</i> = 3 dan <i>r</i> = 6 ÷ 3 = 2. Karena <i>r</i> &gt; 1, pakai rumus pertama.</li>
+              <li><i>S</i><sub>8</sub> = <span class="frac"><span>3(2<sup>8</sup> − 1)</span><span>2 − 1</span></span> = 3 · 255 = 765.</li>
+            </ol>
+            <p class="final">Jawaban: <i>S</i><sub>8</sub> = 765</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+        <h3>Deret geometri tak hingga</h3>
+        <p>Deret geometri yang sukunya tidak pernah berakhir. Jumlahnya hanya ada bila deret itu konvergen, yaitu saat rasionya berada di antara −1 dan 1.</p>
+        <div class="formula">
+          <p><i>S</i><sub>∞</sub> = <span class="frac"><span><i>a</i></span><span>1 − <i>r</i></span></span> <span class="note">syarat −1 &lt; <i>r</i> &lt; 1</span></p>
+        </div>
+        <p class="legend">Bila |<i>r</i>| ≥ 1, deret divergen dan tidak memiliki jumlah tertentu.</p>
+        <p class="tip"><strong>Tips:</strong> soal bola atau benda yang memantul berulang hampir selalu memakai rumus ini. Ingat bahwa setiap pantulan dilalui dua kali, naik lalu turun.</p>
+        <div class="example">
+          <h4>Contoh soal</h4>
+          <p>Hitung jumlah deret tak hingga 18 + 6 + 2 + …</p>
+          <details><summary>Lihat pembahasan</summary>
+            <ol class="work">
+              <li><i>a</i> = 18 dan <i>r</i> = 6 ÷ 18 = <span class="frac"><span>1</span><span>3</span></span>. Karena |<i>r</i>| &lt; 1, deret konvergen.</li>
+              <li><i>S</i><sub>∞</sub> = <span class="frac"><span>18</span><span>1 − <span class="frac"><span>1</span><span>3</span></span></span></span> = 18 ÷ <span class="frac"><span>2</span><span>3</span></span> = 27.</li>
+            </ol>
+            <p class="final">Jawaban: <i>S</i><sub>∞</sub> = 27</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table class="sum">
+          <caption>Ringkasan rumus</caption>
+          <thead><tr><th scope="col">Hal</th><th scope="col">Aritmetika</th><th scope="col">Geometri</th></tr></thead>
+          <tbody>
+            <tr><td>Ciri</td><td>Selisih tetap (<i>b</i>)</td><td>Rasio tetap (<i>r</i>)</td></tr>
+            <tr><td><i>U</i><sub><i>n</i></sub></td><td><i>a</i> + (<i>n</i> − 1)<i>b</i></td><td><i>a</i> · <i>r</i><sup><i>n</i>−1</sup></td></tr>
+            <tr><td><i>S</i><sub><i>n</i></sub></td><td><span class="frac"><span><i>n</i></span><span>2</span></span> (2<i>a</i> + (<i>n</i> − 1)<i>b</i>)</td><td><span class="frac"><span><i>a</i>(<i>r</i><sup><i>n</i></sup> − 1)</span><span><i>r</i> − 1</span></span> untuk <i>r</i> &gt; 1<br><span class="frac"><span><i>a</i>(1 − <i>r</i><sup><i>n</i></sup>)</span><span>1 − <i>r</i></span></span> untuk <i>r</i> &lt; 1</td></tr>
+            <tr><td><i>S</i><sub>∞</sub></td><td>Tidak ada</td><td><span class="frac"><span><i>a</i></span><span>1 − <i>r</i></span></span>, syarat −1 &lt; <i>r</i> &lt; 1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" data-go="0">Kembali</button>
+        <button type="button" class="btn" data-go="2">Mulai latihan</button>
+      </div>
+    </section>
+
+    <!-- Tahap 3: Latihan -->
+    <section class="stage" id="s2" hidden>
+      <h2 tabindex="-1">Lima Pintu Cermin</h2>
+      <p class="lead">Setiap pintu dijaga satu soal. Kamu punya dua kesempatan untuk tiap soal.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- Tahap 4: Refleksi -->
+    <section class="stage" id="s3" hidden>
+      <h2 tabindex="-1">Cermin Refleksi</h2>
+      <p class="lead">Putri Salju sudah tiba di pondok. Sekarang bercermin pada cara belajarmu. Jawab dengan kalimatmu sendiri.</p>
+
+      <div class="field">
+        <label for="r1">Tuliskan tiga hal yang sekarang kamu pahami tentang barisan dan deret.</label>
+        <textarea id="r1" rows="4"></textarea>
+      </div>
+      <div class="field">
+        <label for="r2">Bagian mana yang masih membuatmu ragu atau sulit? Jelaskan alasannya.</label>
+        <textarea id="r2" rows="4"></textarea>
+      </div>
+      <div class="field">
+        <label for="r3">Apa dua langkah yang akan kamu lakukan agar tidak perlu remedial lagi?</label>
+        <textarea id="r3" rows="4"></textarea>
+      </div>
+      <fieldset class="field">
+        <legend>Seberapa yakin kamu mengerjakan soal barisan dan deret sekarang?</legend>
+        <div class="scale">
+          <label><input type="radio" name="conf" value="1"><span>1</span></label>
+          <label><input type="radio" name="conf" value="2"><span>2</span></label>
+          <label><input type="radio" name="conf" value="3"><span>3</span></label>
+          <label><input type="radio" name="conf" value="4"><span>4</span></label>
+          <label><input type="radio" name="conf" value="5"><span>5</span></label>
+        </div>
+        <p class="hint">1 = belum yakin, 5 = sangat yakin</p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" data-go="2">Kembali ke latihan</button>
+        <button type="button" class="btn" data-go="4">Lihat Kartu Hasil</button>
+      </div>
+    </section>
+
+    <!-- Tahap 5: Hasil -->
+    <section class="stage" id="s4" hidden>
+      <h2 tabindex="-1">Kartu Hasil</h2>
+      <p class="lead">Isi nama dan kelasmu. Kartu di bawah berisi poin, status tiap soal, dan refleksimu.</p>
+      <div class="who">
+        <div class="field" style="margin:0"><label for="nama">Nama</label><input type="text" id="nama" autocomplete="name"></div>
+        <div class="field" style="margin:0"><label for="kelas">Kelas</label><input type="text" id="kelas"></div>
+      </div>
+      <div class="rcard" id="card"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="copy">Salin hasil sebagai teks</button>
+        <button type="button" class="btn ghost" data-go="3">Ubah refleksi</button>
+        <button type="button" class="btn ghost" id="reset">Ulangi dari awal</button>
+      </div>
+      <p id="copystate" role="status"></p>
+      <textarea id="fallback" readonly hidden aria-label="Teks hasil untuk disalin manual"></textarea>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var F=function(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>'};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Soal ---------- */
+var QS=[
+ {topic:'Barisan aritmetika',
+  q:'Di tengah hutan, Putri Salju menemukan tonggak jalan bernomor yang membentuk barisan aritmetika. Suku ke-3 adalah 11 dan suku ke-8 adalah 31. Berapakah suku ke-15?',
+  opts:['49','55','59','63'],ans:2,
+  hint:'Cari beda lebih dulu: <i>U</i><sub>8</sub> − <i>U</i><sub>3</sub> = 5<i>b</i>.',
+  sol:['Selisih suku: <i>U</i><sub>8</sub> − <i>U</i><sub>3</sub> = 5<i>b</i>, sehingga 31 − 11 = 5<i>b</i> dan <i>b</i> = 4.',
+       '<i>U</i><sub>3</sub> = <i>a</i> + 2<i>b</i>, sehingga 11 = <i>a</i> + 8 dan <i>a</i> = 3.',
+       '<i>U</i><sub>15</sub> = <i>a</i> + 14<i>b</i> = 3 + 56 = 59.'],
+  fin:'<i>U</i><sub>15</sub> = 59'},
+ {topic:'Deret aritmetika',
+  q:'Putri Salju menata apel di keranjang bertingkat. Baris paling atas berisi 5 apel dan setiap baris di bawahnya berisi 2 apel lebih banyak. Jika ada 12 baris, berapa apel seluruhnya?',
+  opts:['168','180','192','204'],ans:2,
+  hint:'Banyak apel tiap baris membentuk barisan aritmetika dengan <i>a</i> = 5 dan <i>b</i> = 2. Yang ditanya jumlahnya, jadi pakai <i>S</i><sub><i>n</i></sub>.',
+  sol:['<i>a</i> = 5, <i>b</i> = 2, dan <i>n</i> = 12.',
+       '<i>S</i><sub>12</sub> = '+F('12','2')+' (2 · 5 + 11 · 2) = 6 (10 + 22) = 6 · 32 = 192.'],
+  fin:'<i>S</i><sub>12</sub> = 192 apel'},
+ {topic:'Barisan geometri',
+  q:'Sebatang pohon ajaib menumbuhkan daun dengan pola barisan geometri berrasio positif. Pada hari ke-2 tumbuh 4 daun dan pada hari ke-5 tumbuh 108 daun. Berapa daun yang tumbuh pada hari ke-7?',
+  opts:['324','648','972','2.916'],ans:2,
+  hint:'<i>U</i><sub>5</sub> ÷ <i>U</i><sub>2</sub> = <i>r</i><sup>3</sup>. Temukan rasio lebih dulu.',
+  sol:['<i>U</i><sub>5</sub> ÷ <i>U</i><sub>2</sub> = <i>r</i><sup>3</sup>, sehingga 108 ÷ 4 = 27 dan <i>r</i> = 3.',
+       'Dari <i>U</i><sub>5</sub> ke <i>U</i><sub>7</sub> ada dua langkah: <i>U</i><sub>7</sub> = <i>U</i><sub>5</sub> · <i>r</i><sup>2</sup> = 108 · 9 = 972.',
+       'Pengecekan lewat <i>a</i>: <i>a</i> = 4 ÷ 3, lalu <i>U</i><sub>7</sub> = '+F('4','3')+' · 3<sup>6</sup> = '+F('4','3')+' · 729 = 972.'],
+  fin:'<i>U</i><sub>7</sub> = 972'},
+ {topic:'Deret geometri',
+  q:'Seorang kurcaci menabung koin emas. Hari pertama ia menabung 3 koin, dan setiap hari berikutnya menabung tiga kali lipat hari sebelumnya. Berapa koin yang ia tabung seluruhnya selama 6 hari?',
+  opts:['728','1.092','1.458','2.184'],ans:1,
+  hint:'Rasionya 3 (lebih dari 1), jadi gunakan <i>S</i><sub><i>n</i></sub> = '+F('<i>a</i>(<i>r</i><sup><i>n</i></sup> − 1)','<i>r</i> − 1')+'.',
+  sol:['<i>a</i> = 3, <i>r</i> = 3, dan <i>n</i> = 6.',
+       '<i>S</i><sub>6</sub> = '+F('3(3<sup>6</sup> − 1)','3 − 1')+' = '+F('3 · 728','2')+' = 1.092.',
+       'Pengecekan: 3 + 9 + 27 + 81 + 243 + 729 = 1.092.'],
+  fin:'<i>S</i><sub>6</sub> = 1.092 koin'},
+ {topic:'Deret tak hingga',
+  q:'Sebuah apel merah jatuh dari ranting setinggi 10 m. Setiap menyentuh tanah, apel memantul setinggi '+F('3','5')+' dari tinggi sebelumnya, terus begitu sampai berhenti. Berapa panjang seluruh lintasan apel?',
+  opts:['25 m','30 m','40 m','50 m'],ans:2,
+  hint:'Setelah jatuh pertama, tiap pantulan dilalui dua kali: naik lalu turun. Tinggi pantulan membentuk deret geometri tak hingga.',
+  sol:['Tinggi pantulan: 6 m, 3,6 m, 2,16 m, … sehingga <i>a</i> = 6 dan <i>r</i> = '+F('3','5')+'.',
+       'Jumlah tinggi pantulan: <i>S</i><sub>∞</sub> = 6 ÷ (1 − '+F('3','5')+') = 6 ÷ '+F('2','5')+' = 15 m.',
+       'Tiap pantulan dilalui naik dan turun: 2 × 15 = 30 m.',
+       'Tambahkan jatuh awal: 10 + 30 = 40 m.'],
+  fin:'Panjang lintasan = 40 m'}
+];
+var STAGES=['Misi','Materi','Latihan','Refleksi','Hasil'];
+var STATUS_TXT={first:'Benar di percobaan pertama (+20)',second:'Benar di percobaan kedua (+10)',missed:'Belum berhasil, pembahasan sudah dibaca (+0)'};
+var CONF_TXT={'1':'1 dari 5 (belum yakin)','2':'2 dari 5','3':'3 dari 5','4':'4 dari 5','5':'5 dari 5 (sangat yakin)'};
+
+/* ---------- State ---------- */
+var KEY='hutan-barisan-deret-v1';
+function blank(){return {stage:0,seen:[0],qi:0,ans:QS.map(function(){return {picked:[],status:null}}),r1:'',r2:'',r3:'',conf:'',nama:'',kelas:''}}
+var st=blank();
+try{
+  var raw=localStorage.getItem(KEY);
+  if(raw){var p=JSON.parse(raw);
+    if(p&&Array.isArray(p.ans)&&p.ans.length===QS.length){
+      st=Object.assign(blank(),p);
+      st.ans=st.ans.map(function(a){return {picked:Array.isArray(a&&a.picked)?a.picked:[],status:(a&&a.status)||null}});
+      if(!(st.stage>=0&&st.stage<=4))st.stage=0;
+      if(!Array.isArray(st.seen))st.seen=[0];
+    }}
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function points(){return st.ans.reduce(function(s,a){return s+(a.status==='first'?20:a.status==='second'?10:0)},0)}
+function allDone(){return st.ans.every(function(a){return a.status})}
+function rankOf(p){return p>=90?'Penjaga Hutan Barisan':p>=70?'Sahabat Para Kurcaci':p>=40?'Penjelajah Hutan':'Pejalan Baru'}
+
+/* ---------- Adegan hutan ---------- */
+(function scene(){
+  function pine(x,base,h,w,cls){
+    var t=h/3,s='',i;
+    for(i=0;i<3;i++){
+      var top=base-h+i*t*0.85,hw=w*(0.45+0.275*i);
+      s+='<polygon class="'+cls+'" points="'+x+','+top.toFixed(1)+' '+(x-hw).toFixed(1)+','+(top+t*1.25).toFixed(1)+' '+(x+hw).toFixed(1)+','+(top+t*1.25).toFixed(1)+'"/>';
+    }
+    s+='<rect class="'+cls+'" x="'+(x-w*0.06).toFixed(1)+'" y="'+(base-t*0.2).toFixed(1)+'" width="'+(w*0.12).toFixed(1)+'" height="'+(t*0.4).toFixed(1)+'"/>';
+    return s;
+  }
+  var s='',i;
+  for(i=0;i<22;i++){s+='<circle class="star" cx="'+((i*79+23)%800)+'" cy="'+((i*37+9)%70+6)+'" r="'+((i%3)*0.4+0.8)+'"/>'}
+  s+='<circle class="moon" cx="540" cy="46" r="19"/>';
+  for(i=0;i<18;i++){s+=pine(10+i*46+((i*13)%14),150,68+(i%3)*10,34,'tf')}
+  for(i=0;i<7;i++){s+=pine(30+i*128+((i*29)%30),168,96+(i%2)*16,50,'tn')}
+  s+='<path class="ground" d="M0 180V160Q120 146 250 157T520 153T800 158V180Z"/>';
+  s+='<g transform="translate(470 156)"><circle class="apl" r="9"/><path class="leaf" d="M0 -8Q1 -14 6 -15"/></g>';
+  $('#scene').innerHTML=s;
+  if(!reduce){
+    var f='';
+    for(i=0;i<22;i++){
+      var sz=2+(i%4),left=(i*47)%100,dur=7+(i*3)%8,del=-((i*5)%dur),dx=((i%2)?1:-1)*(10+(i*7)%24);
+      f+='<span class="flake" style="left:'+left+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+dur+'s;animation-delay:'+del+'s;--dx:'+dx+'px"></span>';
+    }
+    $('#flakes').innerHTML=f;
+  }
+})();
+
+/* ---------- Tahap ---------- */
+function renderSteps(){
+  $('#steps').innerHTML=STAGES.map(function(n,i){
+    var cur=i===st.stage,done=!cur&&(i===2?allDone():st.seen.indexOf(i)>=0);
+    return '<li class="'+(cur?'cur':'')+' '+(done?'done':'')+'"><button type="button" data-go="'+i+'"'+(cur?' aria-current="step"':'')+'><span class="dot">'+(done?'✓':(i+1))+'</span><span class="lbl">'+n+'</span></button></li>';
+  }).join('');
+  $('#pts').textContent=points();
+}
+function show(n,noScroll){
+  st.stage=n;
+  if(st.seen.indexOf(n)<0)st.seen.push(n);
+  if(n===2){var f=st.ans.findIndex(function(a){return !a.status});st.qi=f<0?0:f}
+  $$('.stage').forEach(function(s,i){s.hidden=i!==n});
+  if(n===2)renderQuiz();
+  if(n===4)renderResult();
+  renderSteps();save();
+  if(!noScroll){
+    window.scrollTo(0,0);
+    var h=$('#s'+n+' h1, #s'+n+' h2');
+    if(h)h.focus({preventScroll:true});
+  }
+}
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');
+  if(g){show(+g.getAttribute('data-go'))}
+});
+
+/* ---------- Tab materi ---------- */
+var tabs=$$('.tab');
+function selTab(i){
+  tabs.forEach(function(t,j){
+    t.setAttribute('aria-selected',j===i?'true':'false');
+    t.tabIndex=j===i?0:-1;
+    $('#p'+j).hidden=j!==i;
+  });
+}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){selTab(i)});
+  t.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      var n=(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
+      selTab(n);tabs[n].focus();e.preventDefault();
+    }
+  });
+});
+selTab(0);
+
+/* ---------- Latihan ---------- */
+function renderQuiz(focusSel){
+  var q=QS[st.qi],a=st.ans[st.qi],done=!!a.status,tries=a.picked.length;
+  var doors=QS.map(function(x,i){
+    var s=st.ans[i].status,cls=s==='first'?'ok':s==='second'?'mid':s==='missed'?'no':'';
+    var glyph=s==='missed'?'✕':s?'✓':(i+1);
+    var lab='Pintu '+(i+1)+', '+(s?STATUS_TXT[s]:'belum dikerjakan');
+    return '<li><button type="button" class="door '+cls+'" data-door="'+i+'" aria-label="'+lab+'"'+(i===st.qi?' aria-current="true"':'')+'>'+glyph+'</button></li>';
+  }).join('');
+  var opts=q.opts.map(function(o,i){
+    var picked=a.picked.indexOf(i)>=0,cls='',mark='',sr='';
+    if(picked){cls=i===q.ans?'right':'wrong';mark=i===q.ans?'✓':'✕';sr=i===q.ans?' (benar)':' (salah)'}
+    else if(a.status==='missed'&&i===q.ans){cls='reveal';mark='✓';sr=' (jawaban yang benar)'}
+    return '<button type="button" class="opt '+cls+'" data-opt="'+i+'"'+((done||picked)?' disabled':'')+'><span class="letter">'+'ABCD'[i]+'</span><span class="otext">'+o+'</span><span class="mark" aria-hidden="true">'+mark+'</span><span class="sr">'+sr+'</span></button>';
+  }).join('');
+  var fb;
+  if(a.status==='first')fb='<div class="fb good" tabindex="-1"><strong>Tepat! +20 poin</strong>Pintu terbuka di percobaan pertama.</div>';
+  else if(a.status==='second')fb='<div class="fb mid" tabindex="-1"><strong>Tepat di percobaan kedua. +10 poin</strong>Pelajari pembahasan di bawah supaya pintu berikutnya lebih mudah.</div>';
+  else if(a.status==='missed')fb='<div class="fb no" tabindex="-1"><strong>Pintu belum terbuka. +0 poin</strong>Jawaban yang benar ditandai garis putus-putus. Baca pembahasannya, lalu lanjut.</div>';
+  else if(tries===1)fb='<div class="fb no" tabindex="-1"><strong>Belum tepat. Satu kesempatan lagi.</strong>Petunjuk: '+q.hint+'</div>';
+  else fb='<div class="fb" tabindex="-1">Pilih satu jawaban. Kamu punya dua kesempatan.</div>';
+  var sol='';
+  if(done){
+    sol='<div class="sol"><h4>Pembahasan</h4><ol class="work">'+q.sol.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ol><p class="final">'+q.fin+'</p></div>';
+  }
+  var nav='<div class="actions">';
+  if(st.qi>0)nav+='<button type="button" class="btn ghost" data-prev>Pintu sebelumnya</button>';
+  if(done)nav+=st.qi<QS.length-1?'<button type="button" class="btn" data-next>Pintu berikutnya</button>':'<button type="button" class="btn" data-go="3">Lanjut ke refleksi</button>';
+  nav+='</div>';
+  $('#quiz').innerHTML=
+    '<ol class="doors" aria-label="Pintu 1 sampai 5">'+doors+'</ol>'+
+    '<p class="dleg">Hijau ✓ benar pertama, kuning ✓ benar kedua, merah ✕ pembahasan dibuka.</p>'+
+    '<article class="qcard"><header class="qhead"><svg class="ico" aria-hidden="true"><use href="#i-mirror"/></svg><span>Cermin Ajaib bertanya · Pintu '+(st.qi+1)+' dari '+QS.length+'</span><span class="topic">'+q.topic+'</span></header>'+
+    '<p class="qtext">'+q.q+'</p><div class="opts" role="group" aria-label="Pilihan jawaban">'+opts+'</div>'+fb+sol+'</article>'+nav;
+  if(focusSel){
+    var el=$(focusSel,$('#quiz'));
+    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  }
+}
+$('#quiz').addEventListener('click',function(e){
+  var o=e.target.closest('[data-opt]'),d=e.target.closest('[data-door]');
+  if(o){
+    var i=+o.getAttribute('data-opt'),q=QS[st.qi],a=st.ans[st.qi];
+    if(a.status||a.picked.indexOf(i)>=0)return;
+    a.picked.push(i);
+    if(i===q.ans)a.status=a.picked.length===1?'first':'second';
+    else if(a.picked.length>=2)a.status='missed';
+    save();renderSteps();renderQuiz('.fb');
+  }else if(d){
+    st.qi=+d.getAttribute('data-door');renderQuiz('.qhead');save();
+  }else if(e.target.closest('[data-next]')){
+    st.qi=Math.min(QS.length-1,st.qi+1);renderQuiz();save();
+    $('#s2').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});
+  }else if(e.target.closest('[data-prev]')){
+    st.qi=Math.max(0,st.qi-1);renderQuiz();save();
+    $('#s2').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});
+  }
+});
+
+/* ---------- Refleksi dan hasil ---------- */
+['r1','r2','r3'].forEach(function(id){
+  $('#'+id).value=st[id]||'';
+  $('#'+id).addEventListener('input',function(){st[id]=this.value;save()});
+});
+var cr=$('input[name="conf"][value="'+st.conf+'"]');if(cr)cr.checked=true;
+$$('input[name="conf"]').forEach(function(r){r.addEventListener('change',function(){st.conf=this.value;save()})});
+$('#nama').value=st.nama||'';$('#kelas').value=st.kelas||'';
+['nama','kelas'].forEach(function(id){
+  $('#'+id).addEventListener('input',function(){st[id]=this.value;save();if(st.stage===4)renderResult()});
+});
+
+var RQ=['Tiga hal yang kupahami','Bagian yang masih sulit','Langkah agar tidak remedial lagi'];
+function renderResult(){
+  var p=points(),rows=QS.map(function(q,i){
+    var s=st.ans[i].status,tag=s==='missed'?'<span class="tag no">✕</span>':s==='second'?'<span class="tag mid">✓</span>':s==='first'?'<span class="tag ok">✓</span>':'<span class="tag na">–</span>';
+    return '<li>'+tag+'<span><strong>'+q.topic+'.</strong> '+(s?STATUS_TXT[s]:'Belum dikerjakan')+'</span></li>';
+  }).join('');
+  var refl=['r1','r2','r3'].map(function(id,i){
+    var v=(st[id]||'').trim();
+    return '<dt>'+RQ[i]+'</dt><dd'+(v?'':' class="empty"')+'>'+(v?esc(v):'Belum diisi')+'</dd>';
+  }).join('')+'<dt>Keyakinan sekarang</dt><dd'+(st.conf?'':' class="empty"')+'>'+(st.conf?CONF_TXT[st.conf]:'Belum diisi')+'</dd>';
+  $('#card').innerHTML=
+    '<p class="kicker" style="color:var(--muted)">Tugas Remedial Matematika Wajib</p><h3>Hutan Barisan dan Deret</h3>'+
+    '<dl class="rinfo"><div><dt>Nama</dt><dd>'+(st.nama.trim()?esc(st.nama.trim()):'–')+'</dd></div><div><dt>Kelas</dt><dd>'+(st.kelas.trim()?esc(st.kelas.trim()):'–')+'</dd></div></dl>'+
+    '<div class="score"><span class="big">'+p+'</span><span class="of">/ 100 poin</span><span class="rank">'+rankOf(p)+'</span></div>'+
+    '<ul class="dl">'+rows+'</ul><h4>Refleksi</h4><dl class="refl">'+refl+'</dl>';
+}
+function resultText(){
+  var p=points(),t='Hutan Barisan dan Deret - Tugas Remedial Matematika Wajib\n';
+  t+='Nama: '+(st.nama.trim()||'-')+'\nKelas: '+(st.kelas.trim()||'-')+'\n';
+  t+='Poin: '+p+'/100 ('+rankOf(p)+')\n\nHasil latihan:\n';
+  QS.forEach(function(q,i){var s=st.ans[i].status;t+=(i+1)+'. '+q.topic+': '+(s?STATUS_TXT[s]:'belum dikerjakan')+'\n'});
+  t+='\nRefleksi:\n';
+  ['r1','r2','r3'].forEach(function(id,i){t+=(i+1)+'. '+RQ[i]+':\n'+((st[id]||'').trim()||'-')+'\n\n'});
+  t+='Keyakinan sekarang: '+(st.conf?CONF_TXT[st.conf]:'-')+'\n';
+  return t;
+}
+var copyMsg=$('#copystate');
+$('#copy').addEventListener('click',function(){
+  var t=resultText(),ta=$('#fallback');
+  Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){
+    ta.hidden=true;copyMsg.textContent='Hasil tersalin. Tempel ke file tugasmu atau kirim ke gurumu.';
+  }).catch(function(){
+    ta.hidden=false;ta.value=t;ta.focus();ta.select();
+    copyMsg.textContent='Salin otomatis tidak tersedia di sini. Teks sudah terpilih, salin secara manual.';
+  });
+});
+var resetBtn=$('#reset'),resetTimer=null;
+resetBtn.addEventListener('click',function(){
+  if(resetBtn.getAttribute('data-armed')!=='1'){
+    resetBtn.setAttribute('data-armed','1');resetBtn.textContent='Klik lagi untuk menghapus semua jawaban';resetBtn.classList.add('warn');
+    resetTimer=setTimeout(disarm,4500);return;
+  }
+  clearTimeout(resetTimer);disarm();
+  st=blank();save();
+  ['r1','r2','r3','nama','kelas'].forEach(function(id){$('#'+id).value=''});
+  $$('input[name="conf"]').forEach(function(r){r.checked=false});
+  $('#fallback').hidden=true;copyMsg.textContent='';
+  selTab(0);show(0);
+});
+function disarm(){resetBtn.removeAttribute('data-armed');resetBtn.textContent='Ulangi dari awal';resetBtn.classList.remove('warn')}
+
+show(st.stage,true);
+})();
+</script>
+</body>
+</html>
